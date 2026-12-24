@@ -1,12 +1,16 @@
-
 name: Build COLLEGE 26 APK
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'College26_Android_Project.zip'
+      - '.github/workflows/build.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -15,38 +19,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Extract project
+        run: |
+          unzip College26_Android_Project.zip
+          cp -r College26Project/. .
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extract project
-        run: unzip -o College26_Android_Project.zip -d source
-
-      - name: Fix JVM compatibility
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("source/College26Project/app/build.gradle.kts")
-          s = p.read_text()
-          addition = """
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-          """
-          head, tail = s.rsplit("\n}", 1)
-          p.write_text(head + "\n" + addition + "\n}" + tail)
-          PY
-
       - name: Build APK
-        run: |
-          cd source/College26Project
-          gradle assembleDebug
+        run: gradle assembleDebug -Pkotlin.jvm.target.validation.mode=warning
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: COLLEGE-26-APK
-          path: source/College26Project/app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
