@@ -14,9 +14,9 @@ coilCompose = "2.6.0"
 playServicesLocation = "21.2.0"
 
 [plugins]
-android.application = { id = "com.android.application", version.ref = "agp" }
-kotlin.android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-kotlin.plugin.serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
